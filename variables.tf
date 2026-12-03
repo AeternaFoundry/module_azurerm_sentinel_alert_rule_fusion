@@ -53,6 +53,14 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_fusions : (
+        v.source == null || alltrue([for item in v.source : (item.sub_type == null || alltrue([for item in item.sub_type : (alltrue([for x in item.severities_allowed : contains(["High", "Informational", "Low", "Medium"], x)]))]))])
+      )
+    ])
+    error_message = "must be one of: High, Informational, Low, Medium"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
